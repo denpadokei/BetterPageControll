@@ -1,147 +1,69 @@
 # BetterPageControll
 
-Beat Saber 1.40.8 のプレイリスト画面を、1.29.1 相当のグリッド表示に戻す HarmonyX パッチです。
+[![Build](https://github.com/denpadokei/BetterPageControll/actions/workflows/build.yml/badge.svg)](https://github.com/denpadokei/BetterPageControll/actions/workflows/build.yml)
 
-> A HarmonyX mod for Beat Saber 1.40.8 that restores the 1.29.1 playlist grid layout (6 columns, vertical scrolling) and keeps the page dots clickable when there are many playlists.
+Beat Saber 1.40.8 のプレイリスト画面を、1.29.1 相当のグリッド表示に戻す HarmonyX パッチです。6 列・縦スクロールのレイアウトに戻し、プレイリストが多いときにページドットが反応しなくなる問題を回避します。
 
-## 概要
+## 機能
 
-- プレイリストを 1.29.1 と同じ **6列** で表示
-- **縦方向のみ**スクロール（横スクロールなし）
+- プレイリストを 1.29.1 と同じ **6 列** で表示
+- **縦方向のみ**スクロールし、横スクロールを無効化
 - プレイリストが多いときに **PageControl のページドットが反応しなくなる問題**を回避
+- ゲーム本体のファイルは変更せず、HarmonyX で実行時にレイアウト計算だけを差し替え
+- 設定 UI や設定ファイルは持たない
 
-1.40.8 ではプレイリストの `GridView` が「7列（表示6列）」でシリアライズされ、`AnimateOpen` がビューポートを横方向にも広げます。その結果、透明な `ContentInteractionArea` が `PageControl` の領域まで覆い、ページドットのポインター判定を妨げることがあります。本MODは 1.29.1 のレイアウト計算に戻すことでこれを防ぎます。
+1.40.8 ではプレイリストの `GridView` が「7 列（表示 6 列）」でシリアライズされ、`AnimateOpen` がビューポートを横方向にも広げます。その結果、透明な `ContentInteractionArea` が `PageControl` の領域まで覆い、ページドットのポインター判定を妨げることがあります。本 MOD は次の 3 点を 1.29.1 の計算に戻します。
 
-## 動作環境
+1. `AnnotatedBeatmapLevelCollectionsGridView.SetData` の Prefix で、`GridView` の `_columnCount` と `_visibleColumnCount` を 1.29.1 と同じ 6 に設定
+2. `AnnotatedBeatmapLevelCollectionsGridViewAnimator.GetContentXOffset` の Prefix で常に 0 を返し、横スクロールを無効化
+3. `AnimateOpen` の Prefix で一時的に `_columnCount = _visibleColumnCount - 2`、`_padding = 0` にして 1.29.1 と同じ幅・高さで開き、Postfix で元の値に戻す
 
-| 項目 | 要件 |
-| --- | --- |
-| Beat Saber | 1.40.8 |
-| BSIPA | 4.3.6 以上 |
-| HarmonyX | BSIPA 環境の `Libs/0Harmony.dll` |
-| 設定ファイル | なし |
-
-> 1.40.8 専用です。他のバージョンでは private フィールド名やレイアウトが異なるため、動作しない可能性があります。
-
-## インストール
-
-1. Beat Saber を終了します。
-2. `BetterPageControll.dll` を `Beat Saber/Plugins/` にコピーします。
-3. ゲームを起動します。
-
-`BetterPageControll.pdb` はデバッグ用です。通常のプレイには不要です。
-
-## ビルド
-
-### 必要なもの
-
-- .NET SDK
-- Beat Saber 1.40.8
-- NuGet パッケージの復元（初回ビルド時）
-
-### 手順
-
-1. `BetterPageControll/BetterPageControll.csproj.user` に `GameDirectory` を設定します。ファイルが無い場合は、次の内容で作成してください。
-
-   ```xml
-   <?xml version="1.0" encoding="utf-8"?>
-   <Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-     <PropertyGroup>
-       <GameDirectory>D:\BeatSaber\BSManager\BSInstances\1.40.8</GameDirectory>
-     </PropertyGroup>
-   </Project>
-   ```
-
-   `*.csproj.user` は Git 管理外のローカル設定です。
-
-2. ソリューションをビルドします。
-
-   ```powershell
-   dotnet build BetterPageControll.sln
-   ```
-
-   `GameDirectory` をファイルに書かずに指定する場合は、次のようにビルドできます。
-
-   ```powershell
-   dotnet build BetterPageControll.sln -p:GameDirectory="D:\BeatSaber\BSManager\BSInstances\1.40.8"
-   ```
-
-3. ビルドに成功すると、次の DLL が生成され、`<GameDirectory>/Plugins` に自動コピーされます。
-
-   ```text
-   BetterPageControll/bin/Debug/BetterPageControll.dll
-   ```
-
-## CI
-
-`.github/workflows/build.yml` で GitHub Actions による自動ビルドを行います。
-
-- `BetterPageControll/**`、`BetterPageControll.sln`、ワークフロー自身の変更で実行
-- `nicoco007/setup-beat-saber@v1` で Beat Saber 1.40.8 の参照アセンブリと BSIPA を取得
-- Release ビルド後、`BetterPageControll/bin/Release/Artifact` を Artifact としてアップロード
-  - 中身は `Plugins/BetterPageControll.dll` と `Plugins/BetterPageControll.pdb`
-  - GitHub Actions 上では BSMT の既定動作で zip 作成が無効になるため、zip ではなく `Artifact` フォルダをアップロード
-- 手動実行は GitHub の **Actions** タブ → **Build** → **Run workflow** から
-
-## 仕組み
-
-本MODはゲーム本体のファイルを書き換えず、HarmonyX で実行時に次の3点を変更します。
-
-1. **6列に固定**
-   `AnnotatedBeatmapLevelCollectionsGridView.SetData` の Prefix で、`GridView` の `_columnCount` と `_visibleColumnCount` を 1.29.1 と同じ 6 に設定します。
-
-2. **横スクロールを無効化**
-   `AnnotatedBeatmapLevelCollectionsGridViewAnimator.GetContentXOffset` の Prefix で常に `0` を返します。
-
-3. **1.29.1 と同じ開閉アニメーション**
-   `AnimateOpen` の Prefix で一時的に `_columnCount = _visibleColumnCount - 2`、`_padding = 0` にし、1.29.1 と同じ幅・高さで開きます。Postfix で元の値に戻します。
-
-## ログ
-
-初回のレイアウト適用時に、`Logs/_latest.log` に次のようなログを1回だけ出力します。
+初回のレイアウト適用時に、`Logs/_latest.log` へ次のようなログを 1 回だけ出力します。
 
 ```text
 [BetterPageControll] Legacy playlist grid: 6 columns (grid width ..., cell width ...).
 ```
 
-## プロジェクト構成
+## 動作環境
 
-```text
-BetterPageControll/
-├─ .github/
-│  └─ workflows/
-│     └─ build.yml
-├─ .gitignore
-├─ README.md
-├─ BetterPageControll.sln
-└─ BetterPageControll/
-   ├─ BetterPageControll.csproj
-   ├─ BetterPageControll.csproj.user  (ローカル設定・Git管理外)
-   ├─ Plugin.cs
-   ├─ Patches/
-   │  ├─ AnnotatedBeatmapLevelCollectionsGridViewAnimatorPatch.cs
-   │  └─ AnnotatedBeatmapLevelCollectionsGridViewPatch.cs
-   ├─ Properties/
-   │  └─ AssemblyInfo.cs
-   ├─ manifest.json
-   └─ Directory.Build.props
+| 項目 | 内容 |
+| --- | --- |
+| Beat Saber | 1.40.8 |
+| 依存 MOD | BSIPA 4.3.6 |
+
+> 1.40.8 専用です。他のバージョンでは `GridView` / アニメーターの private フィールド名やレイアウトが異なるため、動作しない可能性があります。
+
+## インストール
+
+1. Beat Saber を 1.40.8 に合わせる (BSManager などのバージョン管理ツールを推奨)
+2. BSIPA をインストールする
+3. GitHub Actions の **Build** ワークフローの Artifact (`BetterPageControll`) をダウンロードし、`Plugins` フォルダをゲームフォルダへ上書きコピーする
+
+Artifact の中身は `Plugins/BetterPageControll.dll` と `Plugins/BetterPageControll.pdb` です。`BetterPageControll.pdb` はデバッグ用で、通常のプレイには不要です。配布用に zip 化する場合の名前は `BetterPageControll-0.0.1-bs1.40.8.zip` です。
+
+## ビルド
+
+```powershell
+git clone https://github.com/denpadokei/BetterPageControll.git
+cd BetterPageControll
+dotnet build .\BetterPageControll\BetterPageControll.csproj -c Release
 ```
 
-## 既知の制限
+`GameDirectory` に Beat Saber のインストール先を設定すると、ゲームの参照アセンブリを解決できます。`BetterPageControll/BetterPageControll.csproj.user` に書く場合は Git 管理外のローカル設定になります。
 
-- Beat Saber 1.40.8 専用です。
-- ゲーム更新で `GridView` / アニメーターの private フィールド名が変わると、パッチが適用されない可能性があります。
-- 設定UIや設定ファイルはありません。
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <GameDirectory>D:\BeatSaber\BSManager\BSInstances\1.40.8</GameDirectory>
+  </PropertyGroup>
+</Project>
+```
 
-## 使用ライブラリ
+GitHub Actions の `build.yml` が push ごとに Release ビルドし、`BetterPageControll/bin/Release/Artifact` を Artifact としてアップロードします。手動実行は GitHub の **Actions** タブ → **Build** → **Run workflow** から行えます。
 
-- [BSIPA](https://github.com/bsmg/BeatSaber-IPA-Reloaded)
-- [HarmonyX](https://github.com/BepInEx/HarmonyX)
+## ライセンス
 
-## 免責
+ライセンスファイルはありません。
 
-本MODは非公式のMODであり、Beat Games / Beat Saber とは関係ありません。導入は自己責任で行ってください。
-
-## 備考
-
-プロジェクト名の `Controll` は、既存のプロジェクト名・アセンブリ名に合わせています。
+本 MOD は非公式の MOD であり、Beat Games / Beat Saber とは関係ありません。導入は自己責任で行ってください。
