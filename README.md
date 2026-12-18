@@ -39,7 +39,7 @@ Beat Saber 1.47.0 のプレイリスト画面を、1.29.1 相当のグリッド�
 2. BSIPA をインストールする
 3. GitHub Actions の **Build** ワークフローの Artifact (`BetterPageControll`) をダウンロードし、`Plugins` フォルダをゲームフォルダへ上書きコピーする
 
-Artifact の中身は `Plugins/BetterPageControll.dll` と `Plugins/BetterPageControll.pdb` です。`BetterPageControll.pdb` はデバッグ用で、通常のプレイには不要です。配布用に zip 化する場合の名前は `BetterPageControll-0.0.1-bs1.47.0.zip` です。
+Artifact の中身は `Plugins/BetterPageControll.dll` と `Plugins/BetterPageControll.pdb` です。`BetterPageControll.pdb` はデバッグ用で、通常のプレイには不要です。配布用に zip 化する場合の名前は `BetterPageControll-0.0.2-bs1.47.0.zip` です。
 
 ## ビルド
 

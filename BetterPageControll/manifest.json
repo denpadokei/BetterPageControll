@@ -3,7 +3,7 @@
   "id": "BetterPageControll",
   "name": "BetterPageControll",
   "author": "denpadokei",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Restores the Beat Saber 1.29.1 playlist grid layout (6 columns, vertical scrolling) on 1.47.0.",
   "gameVersion": "1.47.0",
   "dependsOn": {
