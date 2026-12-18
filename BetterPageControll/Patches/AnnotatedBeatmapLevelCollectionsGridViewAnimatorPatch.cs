@@ -6,23 +6,26 @@ namespace BetterPageControll.Patches
     /// <summary>
     /// Restores the 1.29.1 playlist grid animation.
     ///
-    /// 1.29.1 only expanded the grid vertically. 1.40.8 expands it in both
+    /// 1.29.1 only expanded the grid vertically. 1.47.0 expands it in both
     /// directions: AnimateOpen widens the viewport to
-    /// (columnCount + 2) * cellWidth, which makes the invisible
-    /// ContentInteractionArea wider than the playlist row. With hundreds of
-    /// playlists that area also becomes very tall and ends up covering the
-    /// PageControl strip, so some page dots stop receiving pointer hits.
+    /// (2 * columnCount - visibleColumnCount) * cellWidth, which is
+    /// 8 * cellWidth for the serialized 7-column / 6-visible grid and makes
+    /// the invisible ContentInteractionArea wider than the playlist row.
+    /// With hundreds of playlists that area also becomes very tall and ends
+    /// up covering the PageControl strip, so some page dots stop receiving
+    /// pointer hits.
     ///
     /// The legacy layout is obtained by:
     ///  * forcing the playlist GridView to the 1.29.1 column count (6) in
     ///    AnnotatedBeatmapLevelCollectionsGridView.SetData;
     ///  * always returning 0 from GetContentXOffset, so the content never
     ///    scrolls horizontally;
-    ///  * temporarily using a column count of visibleColumnCount - 2 while
-    ///    AnimateOpen computes its viewport width, which keeps the width at
+    ///  * temporarily using a column count of visibleColumnCount while
+    ///    AnimateOpen computes its viewport width, so that
+    ///    (2 * columnCount - visibleColumnCount) * cellWidth equals
     ///    visibleColumnCount * cellWidth;
     ///  * temporarily clearing _padding, because 1.29.1's height formula
-    ///    had no padding (1.40.8 adds _padding * 2).
+    ///    had no padding (1.47.0 adds _padding * 2).
     /// </summary>
     internal static class AnnotatedBeatmapLevelCollectionsGridViewAnimatorLegacyPatch
     {
@@ -64,13 +67,14 @@ namespace BetterPageControll.Patches
                     int visibleColumnCount = traverse.Field("_visibleColumnCount").GetValue<int>();
 
                     // Save the serialized values so the rest of the game keeps
-                    // seeing the normal 1.40.8 configuration.
+                    // seeing the normal 1.47.0 configuration.
                     __state = new AnimateOpenState(
                         traverse.Field("_columnCount").GetValue<int>(),
                         traverse.Field("_padding").GetValue<float>());
 
-                    // AnimateOpen computes width as (columnCount + 2) * columnWidth.
-                    traverse.Field("_columnCount").SetValue(visibleColumnCount - 2);
+                    // AnimateOpen computes width as
+                    // (2 * columnCount - visibleColumnCount) * columnWidth.
+                    traverse.Field("_columnCount").SetValue(visibleColumnCount);
                     traverse.Field("_padding").SetValue(0f);
                 }
                 catch (Exception ex)

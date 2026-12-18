@@ -2,7 +2,7 @@
 using System.Runtime.InteropServices;
 
 [assembly: AssemblyTitle("BetterPageControll")]
-[assembly: AssemblyDescription("Restores the Beat Saber 1.29.1 playlist grid layout on 1.40.8.")]
+[assembly: AssemblyDescription("Restores the Beat Saber 1.29.1 playlist grid layout on 1.47.0.")]
 [assembly: AssemblyProduct("BetterPageControll")]
 [assembly: AssemblyCopyright("Copyright © 2025")]
 [assembly: ComVisible(false)]
