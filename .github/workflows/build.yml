@@ -81,7 +81,10 @@ jobs:
           project-path: ${{ github.workspace }}\BetterPageControll\BetterPageControll.csproj
 
       - name: Build Release
-        run: dotnet build "${{ github.workspace }}\BetterPageControll\BetterPageControll.csproj" -c Release -p:DisableCopyToGame=true
+        # setup-beat-saber exports BeatSaberDir, which BSMT still flags as deprecated
+        # even though references resolve via GameDirectory. Clear the inherited
+        # property so the deprecated-property warning is not emitted.
+        run: dotnet build "${{ github.workspace }}\BetterPageControll\BetterPageControll.csproj" -c Release -p:DisableCopyToGame=true -p:BeatSaberDir=
 
       - name: Package release zip
         id: package
