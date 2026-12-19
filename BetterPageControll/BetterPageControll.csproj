@@ -17,7 +17,7 @@
     <LocalRefsDir Condition="Exists('..\Refs')">..\Refs</LocalRefsDir>
     <GameDirectory Condition="'$(GameDirectory)' == ''">$(LocalRefsDir)</GameDirectory>
     <!-- Used by nicoco007/setup-beat-saber in CI. -->
-    <GameVersion>1.40.8</GameVersion>
+    <GameVersion>1.47.0</GameVersion>
     <AppOutputBase>$(MSBuildProjectDirectory)\</AppOutputBase>
     <!--<PathMap>$(AppOutputBase)=X:\$(AssemblyName)\</PathMap>-->
     <ErrorReport>prompt</ErrorReport>
@@ -50,6 +50,10 @@
       <HintPath>$(GameDirectory)\Libs\0Harmony.dll</HintPath>
       <Private>False</Private>
       <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="BeatSaber.ViewSystem">
+      <HintPath>$(GameDirectory)\Beat Saber_Data\Managed\BeatSaber.ViewSystem.dll</HintPath>
+      <Private>False</Private>
     </Reference>
     <Reference Include="DataModels, Version=0.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <Private>False</Private>
